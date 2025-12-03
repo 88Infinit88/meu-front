@@ -1,96 +1,79 @@
 "use client";
-import React, { useState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
-export default function Login() {
-  const [form, setForm] = useState({
-    email: "",
-    senha: "",
-  });
+export default function LoginPage() {
+  const router = useRouter();
 
-  const [errors, setErrors] = useState({});
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async () => {
-    setErrors({});
-
-    try {
-      const response = await fetch("http://localhost:8080/api/v1/usuario", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-
-      const data = await response.json();
-
-      // Erros de validação vindos do Spring
-      if (!response.ok) {
-        setErrors(data.errors || {});
-        return;
-      }
-
-      alert("Login realizado com sucesso!");
-
-    } catch (error) {
-      console.error("Erro ao tentar logar:", error);
-    }
+  const handleLogin = () => {
+    router.push("/"); // Ajuste caso use autenticação depois
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-white to-blue-200 p-6">
-      <div className="bg-white shadow-2xl rounded-2xl p-8 w-full max-w-md">
-        <h1 className="text-3xl font-bold text-center mb-6 text-blue-700">
-          Login
+    <div className="min-h-screen flex items-center justify-center bg-blue-50">
+      <div className="w-full max-w-md bg-white shadow-2xl rounded-2xl p-10 border border-gray-200">
+        
+        <h1 className="text-3xl font-bold text-gray-800 text-center mb-6">
+          Entrar
         </h1>
 
-        <div className="space-y-4">
+        <p className="text-gray-500 text-center mb-8">
+          Acesse sua conta para continuar
+        </p>
+
+        <div className="space-y-5">
 
           {/* Email */}
           <div>
-            <label className="block font-medium mb-1">Email</label>
+            <label className="block font-semibold mb-1 text-gray-700">
+              Email
+            </label>
             <input
               type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="seuemail@example.com"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm 
-              focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              placeholder="Digite seu email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
-            {errors.email && (
-              <p className="text-red-500 text-sm">{errors.email}</p>
-            )}
           </div>
 
           {/* Senha */}
           <div>
-            <label className="block font-medium mb-1">Senha</label>
+            <label className="block font-semibold mb-1 text-gray-700">
+              Senha
+            </label>
             <input
               type="password"
-              name="senha"
-              value={form.senha}
-              onChange={handleChange}
+              className="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
               placeholder="Digite sua senha"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm 
-              focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
             />
-            {errors.senha && (
-              <p className="text-red-500 text-sm">{errors.senha}</p>
-            )}
           </div>
 
           {/* Botão */}
           <button
-            onClick={handleSubmit}
-            className="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold 
-            shadow-md hover:bg-blue-700 transition"
+            className="w-full bg-blue-600 text-white font-semibold p-3 rounded-lg text-lg hover:bg-blue-700 transition-all shadow-md"
+            onClick={handleLogin}
           >
             Entrar
           </button>
 
         </div>
+
+        {/* Link para cadastro */}
+        <p className="text-center text-gray-600 mt-6">
+          Não tem conta?{" "}
+          <span
+            className="text-blue-600 font-semibold cursor-pointer hover:underline"
+            onClick={() => router.push("/login/cadastrar")}
+          >
+            Cadastre-se
+          </span>
+        </p>
       </div>
     </div>
   );

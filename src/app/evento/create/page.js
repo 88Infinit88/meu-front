@@ -19,14 +19,27 @@ export default function CriarEvento() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const formatarData = (data) => {
+    if (!data) return "";
+    const [date, time] = data.split("T");
+    const [ano, mes, dia] = date.split("-");
+    return `${dia}/${mes}/${ano} ${time}`;
+  };
+
   const handleSubmit = async () => {
     setErrors({});
+
+    const body = {
+      ...form,
+      dataInicio: formatarData(form.dataInicio),
+      dataFinal: formatarData(form.dataFinal),
+    };
 
     try {
       const response = await fetch("http://localhost:8080/api/v1/evento", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(body),
       });
 
       const data = await response.json();
@@ -39,131 +52,137 @@ export default function CriarEvento() {
       alert("Evento criado com sucesso!");
     } catch (error) {
       console.error(error);
+      alert("Erro ao conectar com o servidor.");
     }
   };
 
   return (
-    <div className="min-h-screen w-full flex justify-center p-6 bg-gray-50">
-      <div className="w-full max-w-3xl shadow-xl p-4">
-        <div className="space-y-4">
-          <h1 className="text-3xl font-semibold mb-4">Criar Evento</h1>
+    <div className="min-h-screen w-full flex justify-center p-8 bg-gradient-to-br from-gray-100 to-gray-200">
+      <div className="w-full max-w-3xl bg-white shadow-2xl rounded-2xl p-8 border border-gray-200">
+        
+        <h1 className="text-4xl font-bold text-gray-800 mb-6 text-center">
+          Criar Novo Evento
+        </h1>
 
-          <div className="grid grid-cols-1 gap-4">
-            {/* Nome */}
+        <p className="text-center text-gray-500 mb-10">
+          Preencha as informações abaixo para cadastrar seu evento.
+        </p>
+
+        <div className="space-y-6">
+          
+          {/* Nome */}
+          <div>
+            <label className="block font-semibold mb-1 text-gray-700">Nome do Evento</label>
+            <input
+              name="nome"
+              value={form.nome}
+              onChange={handleChange}
+              className="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              placeholder="Digite o nome do evento"
+            />
+            {errors.nome && <p className="text-red-500 text-sm mt-1">{errors.nome}</p>}
+          </div>
+
+          {/* Descrição */}
+          <div>
+            <label className="block font-semibold mb-1 text-gray-700">Descrição</label>
+            <textarea
+              name="descricao"
+              value={form.descricao}
+              onChange={handleChange}
+              className="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none h-28"
+              placeholder="Descreva o evento"
+            />
+            {errors.descricao && <p className="text-red-500 text-sm mt-1">{errors.descricao}</p>}
+          </div>
+
+          {/* Tipo */}
+          <div>
+            <label className="block font-semibold mb-1 text-gray-700">Tipo de Evento</label>
+            <select
+              name="tipo"
+              value={form.tipo}
+              onChange={handleChange}
+              className="w-full p-3 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            >
+              <option value="">Selecione o tipo</option>
+              <option value="CONGRESSO">Congresso</option>
+              <option value="TREINAMENTO">Treinamento</option>
+              <option value="WORKSHOP">Workshop</option>
+              <option value="IMERSÃO">Imersão</option>
+              <option value="REUNIÃO">Reunião</option>
+              <option value="HACKATON">Hackaton</option>
+              <option value="STARTUP">Startup</option>
+            </select>
+            {errors.tipo && <p className="text-red-500 text-sm mt-1">{errors.tipo}</p>}
+          </div>
+
+          {/* Local */}
+          <div>
+            <label className="block font-semibold mb-1 text-gray-700">Local</label>
+            <input
+              name="local"
+              value={form.local}
+              onChange={handleChange}
+              className="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              placeholder="Ex: São Paulo, Online..."
+            />
+            {errors.local && <p className="text-red-500 text-sm mt-1">{errors.local}</p>}
+          </div>
+
+          {/* Datas */}
+          <div className="grid grid-cols-2 gap-6">
             <div>
-              <label className="block font-medium mb-1">Nome</label>
+              <label className="block font-semibold mb-1 text-gray-700">Data Início</label>
               <input
-                name="nome"
-                value={form.nome}
+                type="datetime-local"
+                name="dataInicio"
+                value={form.dataInicio}
                 onChange={handleChange}
-                placeholder="Digite o nome do evento"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
               />
-              {errors.nome && <p className="text-red-500 text-sm">{errors.nome}</p>}
+              {errors.dataInicio && <p className="text-red-500 text-sm mt-1">{errors.dataInicio}</p>}
             </div>
 
-            {/* Descrição */}
             <div>
-              <label className="block font-medium mb-1">Descrição</label>
-              <textarea
-                name="descricao"
-                value={form.descricao}
-                onChange={handleChange}
-                placeholder="Descreva o evento"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              {errors.descricao && (
-                <p className="text-red-500 text-sm">{errors.descricao}</p>
-              )}
-            </div>
-
-            {/* Tipo */}
-            <div>
-              <label className="block font-medium mb-1">Tipo</label>
-              <select
-                name="tipo"
-                value={form.tipo}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Selecione o tipo</option>
-                <option value="ONLINE">ONLINE</option>
-                <option value="PRESENCIAL">PRESENCIAL</option>
-              </select>
-              {errors.tipo && <p className="text-red-500 text-sm">{errors.tipo}</p>}
-            </div>
-
-            {/* Local */}
-            <div>
-              <label className="block font-medium mb-1">Local</label>
+              <label className="block font-semibold mb-1 text-gray-700">Data Final</label>
               <input
-                name="local"
-                value={form.local}
+                type="datetime-local"
+                name="dataFinal"
+                value={form.dataFinal}
                 onChange={handleChange}
-                placeholder="Digite o local do evento"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
               />
-              {errors.local && <p className="text-red-500 text-sm">{errors.local}</p>}
+              {errors.dataFinal && <p className="text-red-500 text-sm mt-1">{errors.dataFinal}</p>}
             </div>
+          </div>
 
-            {/* Datas */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block font-medium mb-1">Data Início</label>
-                <input
-                  type="datetime-local"
-                  name="dataInicio"
-                  value={form.dataInicio}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                {errors.dataInicio && (
-                  <p className="text-red-500 text-sm">{errors.dataInicio}</p>
-                )}
-              </div>
+          {/* Links */}
+          <div>
+            <label className="block font-semibold mb-1 text-gray-700">Link do Evento</label>
+            <input
+              name="linkEvento"
+              value={form.linkEvento}
+              onChange={handleChange}
+              className="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              placeholder="https://..."
+            />
+          </div>
 
-              <div>
-                <label className="block font-medium mb-1">Data Final</label>
-                <input
-                  type="datetime-local"
-                  name="dataFinal"
-                  value={form.dataFinal}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                {errors.dataFinal && (
-                  <p className="text-red-500 text-sm">{errors.dataFinal}</p>
-                )}
-              </div>
-            </div>
-
-            {/* Links */}
-            <div>
-              <label className="block font-medium mb-1">Link do Evento (opcional)</label>
-              <input
-                name="linkEvento"
-                value={form.linkEvento}
-                onChange={handleChange}
-                placeholder="https://..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block font-medium mb-1">Link da Imagem (opcional)</label>
-              <input
-                name="linkImagem"
-                value={form.linkImagem}
-                onChange={handleChange}
-                placeholder="https://..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
+          <div>
+            <label className="block font-semibold mb-1 text-gray-700">Link da Imagem</label>
+            <input
+              name="linkImagem"
+              value={form.linkImagem}
+              onChange={handleChange}
+              className="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              placeholder="https://..."
+            />
           </div>
 
           {/* Botão */}
           <button
-            className="w-full bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition"
+            className="w-full mt-6 bg-blue-600 text-white font-semibold p-3 rounded-lg text-lg hover:bg-blue-700 transition-all shadow-md"
             onClick={handleSubmit}
           >
             Criar Evento
